@@ -1,6 +1,6 @@
 {
   "cluster": "EOS, University of Pavia (Slurm 22.05, partition low-wn)",
-  "note": "sweeps without a solver time limit; MemLimit 6 GB (n=6) and 12 GB (n=8)",
+  "note": "sweeps without a solver time limit; Gurobi MemLimit 6 GB (n=6), 12 GB (n=8, T=1) and 28 GB with SoftMemLimit 24 GB (n=8, T=3 and n=7, T=2); the lower-bound tasks (lb) had a 6-hour solver limit and MemLimit 14 GB",
   "tasks": [
     {
       "task": "milp n=6 T=3 top=s form=bigm sym=1 cuts=1",
@@ -134,6 +134,139 @@
       "slurm_cpus": "4",
       "start": "2026-11-18 18:43:27",
       "wall_seconds": 233.882
+    },
+    {
+      "task": "milp n=7 T=2 top=s form=bigm sym=1 cuts=1",
+      "host": "wn02",
+      "cpu": "Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz",
+      "versions": {
+        "python": "3.11.18",
+        "numpy": "2.2.6",
+        "gurobipy": "14.0.0",
+        "ortools": "9.15.6755",
+        "g++": "g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-16)"
+      },
+      "threads": 4,
+      "time_limit": 0.0,
+      "slurm_job": "774700",
+      "slurm_array_task": "1",
+      "slurm_cpus": "4",
+      "start": "2026-11-18 23:55:10",
+      "wall_seconds": 435481.036
+    },
+    {
+      "task": "milp n=8 T=3 top=c form=bigm sym=1 cuts=1",
+      "host": "wn05",
+      "cpu": "Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz",
+      "versions": {
+        "python": "3.11.18",
+        "numpy": "2.2.6",
+        "gurobipy": "14.0.0",
+        "ortools": "9.15.6755",
+        "g++": "g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-16)"
+      },
+      "threads": 4,
+      "time_limit": 0.0,
+      "slurm_job": "774700",
+      "slurm_array_task": "13",
+      "slurm_cpus": "4",
+      "start": "2026-11-20 23:09:46",
+      "wall_seconds": 1405.752
+    },
+    {
+      "task": "milp n=8 T=3 top=m form=bigm sym=1 cuts=1",
+      "host": "wn05",
+      "cpu": "Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz",
+      "versions": {
+        "python": "3.11.18",
+        "numpy": "2.2.6",
+        "gurobipy": "14.0.0",
+        "ortools": "9.15.6755",
+        "g++": "g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-16)"
+      },
+      "threads": 4,
+      "time_limit": 0.0,
+      "slurm_job": "774700",
+      "slurm_array_task": "15",
+      "slurm_cpus": "4",
+      "start": "2026-11-21 14:49:15",
+      "wall_seconds": 2483.067
+    },
+    {
+      "task": "lb n=18 m=112 need=302",
+      "host": "wn05",
+      "cpu": "Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz",
+      "versions": {
+        "python": "3.11.18",
+        "numpy": "2.2.6",
+        "gurobipy": "14.0.0",
+        "ortools": "9.15.6755",
+        "g++": "g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-16)"
+      },
+      "threads": 4,
+      "time_limit": 21600.0,
+      "slurm_job": "776516",
+      "slurm_array_task": "61",
+      "slurm_cpus": "4",
+      "start": "2026-11-27 23:22:31",
+      "wall_seconds": 21600.194
+    },
+    {
+      "task": "lb n=20 m=143 need=391",
+      "host": "wn05",
+      "cpu": "Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz",
+      "versions": {
+        "python": "3.11.18",
+        "numpy": "2.2.6",
+        "gurobipy": "14.0.0",
+        "ortools": "9.15.6755",
+        "g++": "g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-16)"
+      },
+      "threads": 4,
+      "time_limit": 21600.0,
+      "slurm_job": "776516",
+      "slurm_array_task": "92",
+      "slurm_cpus": "4",
+      "start": "2026-11-28 17:22:36",
+      "wall_seconds": 7621.389
+    },
+    {
+      "task": "dp n=12 T=1 top=s",
+      "host": "wn04",
+      "cpu": "Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz",
+      "versions": {
+        "python": "3.11.18",
+        "numpy": "2.2.6",
+        "gurobipy": "14.0.0",
+        "ortools": "9.15.6755",
+        "g++": "g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-16)"
+      },
+      "threads": 1,
+      "time_limit": 0.0,
+      "slurm_job": "776265",
+      "slurm_array_task": "1",
+      "slurm_cpus": "1",
+      "start": "2026-11-27 09:17:31",
+      "wall_seconds": 212153.863
+    },
+    {
+      "task": "dp n=12 T=1 top=c",
+      "host": "wn04",
+      "cpu": "Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz",
+      "versions": {
+        "python": "3.11.18",
+        "numpy": "2.2.6",
+        "gurobipy": "14.0.0",
+        "ortools": "9.15.6755",
+        "g++": "g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-16)"
+      },
+      "threads": 1,
+      "time_limit": 0.0,
+      "slurm_job": "776265",
+      "slurm_array_task": "2",
+      "slurm_cpus": "1",
+      "start": "2026-11-27 09:17:31",
+      "wall_seconds": 143103.333
     }
   ]
 }

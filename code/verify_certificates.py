@@ -200,14 +200,18 @@ def audit_cluster():
     """Recheck the later sweeps run without a time limit on a cluster.
 
     eos_milp_n6_t3_square.csv is the square n=6, T=3 sweep, which settles
-    every population; eos_milp_n8_t1.csv holds the six n=8, T=1 sweeps. They
-    are kept out of data/all.csv, whose time-limited sweep of the same task
-    keeps its status. Returns the certified square rate and the counts.
+    every population; eos_milp_n8_t1.csv holds the six n=8, T=1 sweeps and
+    eos_milp_n8_t3.csv the cylinder and Moebius sweeps at n=8, T=3;
+    eos_milp_n7_t2_square.csv is the square n=7, T=2 sweep. They are
+    kept out of data/all.csv, whose time-limited sweep of the same task keeps
+    its status. Returns the certified square rate and the counts.
     """
     witnesses = sweeps = 0
     rates = {}
     for name, wanted in (('eos_milp_n6_t3_square.csv', {(6, 3, 's')}),
-                         ('eos_milp_n8_t1.csv', {(8, 1, s) for s in 'sctmkp'})):
+                         ('eos_milp_n8_t1.csv', {(8, 1, s) for s in 'sctmkp'}),
+                         ('eos_milp_n8_t3.csv', {(8, 3, s) for s in 'cm'}),
+                         ('eos_milp_n7_t2_square.csv', {(7, 2, 's')})):
         rows = read(name)
         summaries = [r for r in rows if r['method'] == 'milp']
         require({key(r) for r in summaries} == wanted and len(summaries) == len(wanted),
@@ -231,12 +235,78 @@ def audit_cluster():
             rates[key(row)] = upper
             sweeps += 1
     require(rates[(6, 3, 's')] == Fraction(20, 7), 'unexpected square n=6, T=3 optimum')
+    require(rates[(7, 2, 's')] == Fraction(31, 13), 'unexpected square n=7, T=2 optimum')
     # the dynamic program gives the same one-step optima at n = 8
     for row in read('dp_small.csv'):
         if key(row) in rates:
             require(row['status'] == 'OPTIMAL'
                     and Fraction(int(row['numerator']), int(row['denominator'])) == rates[key(row)],
                     'cluster sweep disagrees with the dynamic program')
+    # fixed-population searches for better seeds on large squares: every seed
+    # returned is simulated, and the two cited in the paper are checked
+    best = {}
+    for row in read('eos_lower_bounds.csv'):
+        require(row['method'] == 'lb' and row['T'] == '1' and row['topology'] == 's',
+                'unexpected lower-bound row')
+        if row.get('board'):
+            rate = witness(row)
+            witnesses += 1
+            require(int(row['final_cells']) >= int(float(row['lb_used'])),
+                    'lower-bound seed below its cutoff')
+            n = int(row['n'])
+            best[n] = max(best.get(n, rate), rate)
+    require(best.get(18) == Fraction(304, 112) and best.get(20) == Fraction(391, 143),
+            'unexpected lower-bound seeds')
+    require(best[20] > Fraction(396, 145), 'block family not beaten at n = 20')
+
+    # the dynamic program at n = 12: the returned seeds attain the stated counts
+    dp12 = {row['topology']: row for row in read('eos_dp_n12.csv')}
+    require(set(dp12) == {'s', 'c'}, 'n = 12 dynamic program coverage mismatch')
+    for top, value in (('s', Fraction(136, 52)), ('c', Fraction(3))):
+        row = dp12[top]
+        require(row['method'] == 'dp' and row['status'] == 'OPTIMAL' and key(row) == (12, 1, top),
+                'unexpected n = 12 dynamic program row')
+        require(witness(row) == Fraction(int(row['numerator']), int(row['denominator'])) == value,
+                'n = 12 dynamic program value mismatch')
+        witnesses += 1
+
+    # enumeration at T = 4 and 5: every chunk of every partition is present,
+    # and every chunk's seed attains its stated rate
+    chunks = {}
+    for row in read('eos_brute_t45.csv'):
+        require(row['method'] == 'brute' and row['status'] == 'OPTIMAL'
+                and 3 <= int(row['n']) <= 6 and int(row['T']) in (4, 5),
+                'unexpected enumeration row')
+        witness(row)
+        witnesses += 1
+        chunks.setdefault((key(row), int(row['chunks'])), set()).add(int(row['chunk']))
+    require(len(chunks) == 48 and all(done == set(range(count))
+                                      for (_, count), done in chunks.items()),
+            'incomplete enumeration at T = 4, 5')
+
+    # the formulation experiment under six solver seeds: same optimum for every
+    # formulation and seed, and agreement with data/formulation.csv
+    values, solved = {}, {}
+    for row in read('formulation.csv'):
+        if row['method'] == 'root-mip' and row['status'] == 'OPTIMAL':
+            values[(key(row), row['m'])] = row['final_cells']
+    for seed in range(6):
+        rows = read('eos_formulation_seed%d.csv' % seed)
+        require(sum(r['method'] == 'task-complete' for r in rows) == 32,
+                'incomplete formulation run: seed %d' % seed)
+        for row in rows:
+            if row['method'] != 'root-mip':
+                continue
+            k = (key(row), row['m'])
+            if row['status'] == 'OPTIMAL':
+                require(values.setdefault(k, row['final_cells']) == row['final_cells'],
+                        'formulation runs disagree: seed %d' % seed)
+            variant = (row['formulation'], row['cuts'], seed)
+            solved.setdefault(k, set())
+            if row['status'] == 'OPTIMAL':
+                solved[k].add(variant)
+    full = sum(1 for done in solved.values() if len(done) == 4 * 6)
+    require(len(solved) == 220 and full == 219, 'unexpected formulation coverage')
     return rates[(6, 3, 's')], sweeps, witnesses
 
 
@@ -331,6 +401,10 @@ def audit(executable):
                                   'run_audit.json', 'milp_n6_long_run.json',
                                   'raw/batch.zip', 'raw/milp_n6_long.zip',
                                   'eos_milp_n6_t3_square.csv', 'eos_milp_n8_t1.csv',
+                                  'eos_milp_n8_t3.csv', 'eos_milp_n7_t2_square.csv',
+                                  'eos_lower_bounds.csv', 'eos_dp_n12.csv',
+                                  'eos_brute_t45.csv',
+                                  *['eos_formulation_seed%d.csv' % s for s in range(6)],
                                   'eos_environment.json')]
     files += ['code/'+n for n in ('exact_m8.cpp', 'verify_certificates.py',
                                   'run.py', 'reproduce.py', 'tests/test_gol.py',
