@@ -142,6 +142,7 @@ subproblems or certified full sweeps; missing populations are not treated as sol
 | `tab:convergence`, `n = 12` | `dp n=12 T=1 top=s` (`data/eos_dp_n12.csv`, with the cylinder) |
 | `tab:lower` (bounds, `n = 12…17`) | `code/overnight_structure.py` |
 | `tab:lower` (bounds, `n = 18…20`) | fixed-population MILPs with an improvement cutoff (`data/eos_lower_bounds.csv`) |
+| paragraph after `tab:lower`: no optimal square seed has a row of zero loss, `n ≤ 9` | `code/lossless_rows.py`, exact transfer matrix (`data/lossless_rows.csv`, not in `all.csv`) |
 | `tab:formulation` (big-M vs unary) | `formulation.txt` |
 | `tab:cp-vs-ip`, `tab:cp-vs-ip-2` | `duel.txt` |
 | (CP-SAT past `n = 6`, not in the paper's tables) | `cpsat_table.txt` |
@@ -353,6 +354,7 @@ code/tests/test_gol.py  validation suite
 code/exact_m8.cpp      exhaustive fixed-population search, square n=6, T=3, m=8
 code/verify_certificates.py   rerun the m=8 search and audit all 72 small-board certificates
 code/overnight_structure.py, code/bench_solvers.py   the one-off experiments
+code/lossless_rows.py   rows of zero loss in optimal seeds on the square (checked against enumeration in the test suite)
 ```
 
 ## License

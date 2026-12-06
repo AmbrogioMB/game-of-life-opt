@@ -372,6 +372,41 @@ def test_restart_and_merge():
               Path(merged).read_bytes() == before)
 
 
+# ------------------------------------------------------ 12. rows of zero loss
+
+def _lossless_rows(x, y, n):
+    """For each board row of seed x with image y: does it have zero loss (thm:square-upper)?"""
+    out = []
+    for i in range(n):
+        total = 0
+        for j in range(-1, n + 1):
+            w = sum((x >> (p * n + q)) & 1
+                    for p in (i - 1, i, i + 1) for q in (j - 1, j, j + 1)
+                    if 0 <= p < n and 0 <= q < n)
+            alive = 0 <= j < n and (y >> (i * n + j)) & 1
+            total += w - 3 if alive else w
+        out.append(total == 0)
+    return out
+
+
+def test_lossless_rows():
+    print('\n12. rows of zero loss: transfer matrix vs exhaustive search (square, T=1)')
+    import lossless_rows as lr
+    for n, optimum in ((3, (7, 4)), (4, (9, 5))):
+        nbl = sim.neighbour_lists(n, tp.SQUARE)
+        seeds = []
+        for x in range(1, 1 << (n * n)):
+            y = sim.step(x, nbl, n)
+            seeds.append((sim.popcount(x), sim.popcount(y), _lossless_rows(x, y, n)))
+        for P, Q in (optimum, (1, 1)):
+            overall = max(Q * my - P * mx for mx, my, _ in seeds)
+            rows = [max((Q * my - P * mx for mx, my, rl in seeds if rl[i]), default=lr.NEG)
+                    for i in range(n)]
+            got = lr.best_with_lossless_row(n, P, Q)
+            check(f'n={n}  P/Q={P}/{Q}  best {overall}, with row i lossless {rows}',
+                  got == (overall, rows))
+
+
 def main():
     test_topology()
     test_projective_degeneracy()
@@ -384,6 +419,7 @@ def main():
     test_chunk_coverage()
     test_sweep_certificate()
     test_restart_and_merge()
+    test_lossless_rows()
     print('\n%s' % ('ALL TESTS PASSED' if not FAIL
                     else '%d FAILURES: %s' % (len(FAIL), FAIL)))
     return 1 if FAIL else 0
