@@ -267,6 +267,25 @@
       "slurm_cpus": "1",
       "start": "2026-11-27 09:17:31",
       "wall_seconds": 143103.333
+    },
+    {
+      "task": "dp1 n=13 top=s p=34 q=13",
+      "host": "wn04",
+      "cpu": "Intel(R) Xeon(R) Gold 6130 CPU @ 2.10GHz",
+      "versions": {
+        "python": "3.11.18",
+        "numpy": "2.2.6",
+        "gurobipy": "14.0.0",
+        "ortools": "9.15.6755",
+        "g++": "g++ (GCC) 8.5.0 20210514 (Red Hat 8.5.0-16)"
+      },
+      "threads": 1,
+      "time_limit": 0.0,
+      "slurm_job": "778096",
+      "slurm_array_task": "1",
+      "slurm_cpus": "1",
+      "start": "2026-12-01 08:55:37",
+      "wall_seconds": 667814.843
     }
   ]
 }

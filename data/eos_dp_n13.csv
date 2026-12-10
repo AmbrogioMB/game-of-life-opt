@@ -1,0 +1,2 @@
+method,topology,n,T,formulation,symmetry,cuts,m,rate,numerator,denominator,final_cells,bound,gap,status,seconds,nodes,iterations,boards_scanned,chunk,chunks,lb_used,ub_used,board,task
+dp-check,s,13,1,,,,,2.6153846153846154,34,13,,2.6153846153846154,,OPTIMAL,667814.502,,1,,,,2.6153846153846154,,,dp1|n=13|top=s|p=34|q=13

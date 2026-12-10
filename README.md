@@ -115,6 +115,7 @@ versions and concurrent load.
 | `eos_milp_n6_t3_square.csv`, `eos_milp_n8_t1.csv`, `eos_milp_n8_t3.csv`, `eos_milp_n7_t2_square.csv` | none |
 | `eos_lower_bounds.csv` | 21600 s |
 | `eos_formulation_seed0.csv` … `eos_formulation_seed5.csv` | none |
+| `eos_duel_seed0.csv` … `eos_duel_seed5.csv` | as `duel.csv`: none for its 402 tasks, 300 s for the other 174 |
 
 An unresolved sweep is recorded as `FEASIBLE` or `NO_SOLUTION` and does not
 enter a table of optima. A solver can also certify an optimum before reaching
@@ -140,11 +141,13 @@ subproblems or certified full sweeps; missing populations are not treated as sol
 | MILP certificate, square `n = 7, T = 2` | the square task of `milp_n78.txt`, run without a time limit (`data/eos_milp_n7_t2_square.csv`) |
 | `tab:convergence` (square, to `n = 11`) | `dp_small.txt`, `dp_large.txt` |
 | `tab:convergence`, `n = 12` | `dp n=12 T=1 top=s` (`data/eos_dp_n12.csv`, with the cylinder) |
+| `tab:convergence`, `n = 13` | one evaluation of the dynamic program at the ratio 34/13 (`data/eos_dp_n13.csv`) and the `n = 12` seed embedded |
 | `tab:lower` (bounds, `n = 12…17`) | `code/overnight_structure.py` |
 | `tab:lower` (bounds, `n = 18…20`) | fixed-population MILPs with an improvement cutoff (`data/eos_lower_bounds.csv`) |
 | paragraph after `tab:lower`: no optimal square seed has a row of zero loss, `n ≤ 9` | `code/lossless_rows.py`, exact transfer matrix (`data/lossless_rows.csv`, not in `all.csv`) |
 | `tab:formulation` (big-M vs unary) | `formulation.txt` |
 | `tab:cp-vs-ip`, `tab:cp-vs-ip-2` | `duel.txt` |
+| `tab:cp-vs-ip`, `tab:cp-vs-ip-2`: dependence on Gurobi's seed | `duel.txt` with `Seed` 0, …, 5 (`data/eos_duel_seed0.csv` … `eos_duel_seed5.csv`) |
 | (CP-SAT past `n = 6`, not in the paper's tables) | `cpsat_table.txt` |
 
 ## Certificate audit and raw output
@@ -191,12 +194,24 @@ for `n = 3…6` on the six surfaces (64 contiguous chunks per case at `n = 6`);
 these 48 optima have no second-method certificate.
 `data/eos_dp_n12.csv` is the dynamic program at `n = 12` on the square
 (136/52 = 34/13, 58.9 hours on one thread) and the cylinder (3, 39.8 hours).
+`data/eos_dp_n13.csv` is one evaluation of the dynamic program's surrogate
+at `n = 13` on the square from the ratio 34/13 (method `dp-check`, task type
+`dp1` of the cluster wrapper): its value is 0, so no seed beats 34/13, and the
+square seed of `eos_dp_n12.csv` embedded in the 13 x 13 board attains it, so
+the optimum at `n = 13` is 34/13 (7.7 days on one thread; the row has no
+seed, since the program returns one only when it finds a better ratio).
 `data/eos_formulation_seed0.csv` to `eos_formulation_seed5.csv` repeat the
 formulation experiment in full, with every population from 3 to `n^2 - 1`
 written out in the task (`ms=`) and Gurobi's `Seed` set to 0, …, 5; all 32
 tasks finish under every seed, and 219 of the 220 subproblems are solved by
 every formulation under every seed (one unary run stopped at a 5 GB soft
-memory limit). None of these
+memory limit).
+`data/eos_duel_seed0.csv` to `eos_duel_seed5.csv` repeat the solver comparison
+of `duel.csv` on the cluster, one thread per run, with Gurobi's `Seed` set to
+0, …, 5: each file holds the 576 Gurobi rows of its seed and the same 576
+CP-SAT rows, run once on the same nodes. Every certified value agrees with
+`duel.csv` and with the other seeds; a `FEASIBLE` row is a run stopped by
+its time limit or by Gurobi's memory limit. None of these
 files enters `all.csv`, where the time-limited sweeps of the same tasks keep
 their recorded status.
 
@@ -321,7 +336,7 @@ Three things to know when using the timings:
   of the University of Pavia (Intel Xeon Gold 6130 nodes), with Python 3.11.18,
   numpy 2.2.6 and Gurobi 14.0.0, two threads for the `n = 6` sweep and the
   formulation runs, four for the other MILPs and one for the dynamic program
-  (`data/eos_environment.json`).
+  and the solver comparison (`data/eos_environment.json`).
   In configuration (a) the square n=6 DP took 0.128 s against 12.278 s for the
   MILP sweep, about 96 times as long; the square DP took 1244.561 s at n=10 and
   14527.747 s at n=11. These are single runs, not repeated timing trials. The

@@ -270,6 +270,19 @@ def audit_cluster():
                 'n = 12 dynamic program value mismatch')
         witnesses += 1
 
+    # the dynamic program at n = 13: one evaluation of F(34, 13) returned 0, so no seed beats
+    # 34/13, and the square seed of n = 12 embedded in the 13 x 13 board attains 34/13
+    dp13 = read('eos_dp_n13.csv')
+    require(len(dp13) == 1 and dp13[0]['method'] == 'dp-check' and dp13[0]['status'] == 'OPTIMAL'
+            and key(dp13[0]) == (13, 1, 's')
+            and (dp13[0]['numerator'], dp13[0]['denominator']) == ('34', '13'),
+            'unexpected n = 13 dynamic program row')
+    seed13 = simulate.from_cells(13, simulate.to_cells(12, simulate.decode(12, dp12['s']['board'])))
+    image13 = simulate.evolve(seed13, simulate.neighbour_lists(13, 's'), 13, 1).bit_count()
+    require(Fraction(image13, seed13.bit_count()) == Fraction(34, 13),
+            'n = 13: the embedded n = 12 seed does not attain 34/13')
+    witnesses += 1
+
     # enumeration at T = 4 and 5: every chunk of every partition is present,
     # and every chunk's seed attains its stated rate
     chunks = {}
@@ -307,6 +320,32 @@ def audit_cluster():
                 solved[k].add(variant)
     full = sum(1 for done in solved.values() if len(done) == 4 * 6)
     require(len(solved) == 220 and full == 219, 'unexpected formulation coverage')
+
+    # the solver comparison under six solver seeds: each file has the 576 Gurobi
+    # rows of its seed and the 576 CP-SAT rows of the cluster rerun, every
+    # returned seed attains its count, and every certified value agrees with
+    # data/duel.csv and across seeds
+    duel = read('duel.csv')
+    pairs = sorted({(r['task'], r['m']) for r in duel})
+    require(len(pairs) == 576, 'unexpected solver comparison coverage')
+    certified = {}
+    for row in duel:
+        if row['status'] == 'OPTIMAL':
+            require(certified.setdefault((row['task'], row['m']), row['final_cells'])
+                    == row['final_cells'], 'duel.csv disagrees with itself')
+    for seed in range(6):
+        rows = read(f'eos_duel_seed{seed}.csv')
+        require(len(rows) == 2 * 576, f'unexpected row count: duel seed {seed}')
+        for method in ('duel-gurobi', 'duel-cpsat'):
+            require(sorted((r['task'], r['m']) for r in rows if r['method'] == method) == pairs,
+                    f'solver comparison coverage mismatch: seed {seed}, {method}')
+        for row in rows:
+            if row.get('board'):
+                witness(row)
+                witnesses += 1
+            if row['status'] == 'OPTIMAL':
+                require(certified.setdefault((row['task'], row['m']), row['final_cells'])
+                        == row['final_cells'], f'solver comparison disagrees: seed {seed}')
     return rates[(6, 3, 's')], sweeps, witnesses
 
 
@@ -402,9 +441,10 @@ def audit(executable):
                                   'raw/batch.zip', 'raw/milp_n6_long.zip',
                                   'eos_milp_n6_t3_square.csv', 'eos_milp_n8_t1.csv',
                                   'eos_milp_n8_t3.csv', 'eos_milp_n7_t2_square.csv',
-                                  'eos_lower_bounds.csv', 'eos_dp_n12.csv',
+                                  'eos_lower_bounds.csv', 'eos_dp_n12.csv', 'eos_dp_n13.csv',
                                   'eos_brute_t45.csv',
                                   *['eos_formulation_seed%d.csv' % s for s in range(6)],
+                                  *[f'eos_duel_seed{s}.csv' for s in range(6)],
                                   'eos_environment.json')]
     files += ['code/'+n for n in ('exact_m8.cpp', 'verify_certificates.py',
                                   'run.py', 'reproduce.py', 'tests/test_gol.py',
