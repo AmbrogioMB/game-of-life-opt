@@ -447,7 +447,7 @@ def audit(executable):
                                   *[f'eos_duel_seed{s}.csv' for s in range(6)],
                                   'eos_environment.json')]
     files += ['code/'+n for n in ('exact_m8.cpp', 'verify_certificates.py',
-                                  'run.py', 'reproduce.py', 'tests/test_gol.py',
+                                  'run.py', 'reproduce.py', 'reproduce_dp_n13.py', 'tests/test_gol.py',
                                   'gol/simulate.py', 'gol/topology.py', 'gol/bounds.py',
                                   'gol/dp.py', 'gol/brute.py', 'gol/milp.py',
                                   'gol/cpsat.py', 'gol/symmetry.py', 'gol/io_utils.py')]

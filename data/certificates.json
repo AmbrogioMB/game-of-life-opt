@@ -32,7 +32,7 @@
       "boards_scanned": 30260340,
       "final_cells": 22,
       "seed": 32309376,
-      "seconds": 1.02018
+      "seconds": 1.84856
     }
   },
   "sha256": {
@@ -90,14 +90,15 @@
     "data/eos_duel_seed5.csv": "eb0a7da94a86027ed0edf242f8b4f1464e94fd513190ca5347496756ab9045f3",
     "data/eos_environment.json": "771cd88f130feb462e39302b2fe07d12776541fb10f14c583589d7d995e29552",
     "code/exact_m8.cpp": "5de8c886b841c0fe9b2415c01f6e175ffb39d0bed913bbd521c34ade39542d90",
-    "code/verify_certificates.py": "c06181fe94665b0b8b01ff6b13f549b2935d513ea2540e63702ec1540bfab795",
+    "code/verify_certificates.py": "d075e7c36bce01c302d82c82871f5443ca726c77f1d81b926b14a1f24cec2b0a",
     "code/run.py": "dffd5651c2c69e8703048e0a201527b4222bf9278e24f4443074671f7f816ffd",
     "code/reproduce.py": "4c7a13fc3ab25d8465602f07a2c7719d6ebc92e2c81428bf07d54cbf7814767e",
+    "code/reproduce_dp_n13.py": "b5308e98cda68be2f851626155fa706a264ebd1ebceaa015d74c4f83d9506c7a",
     "code/tests/test_gol.py": "c0b1052ef7ee1b95ab54e6300f5ad2d7ea870cd2b444e4b271001f57bea5d8ba",
     "code/gol/simulate.py": "adcc47b1f572fd8025dfc0d8628d44b6d85b4a1948dbe4cd8b0ccafb716b659d",
     "code/gol/topology.py": "5f9241ec26b345509905bab8d43685242e09b292e6f3dbf8cb076bf0fbf80dc1",
     "code/gol/bounds.py": "52439321ad4b33df985a52f780b84aa829dfc3518c6324181c180c6c8274e357",
-    "code/gol/dp.py": "9b2f3ce8e4e4982e301fbc173c84a42982af33a81877e4d15f735f3d0ad01e0c",
+    "code/gol/dp.py": "25a727738314e512b3f1c0fe6db1117754434b8b45a249f8915abb7c5d00e7ce",
     "code/gol/brute.py": "d95e60f54ac3cf709ca574189cdc4a5cd040eb53e37e549da928d65d89a96188",
     "code/gol/milp.py": "49ea0489a6c00c7e46d5900d311573cf14bac585f2b0ce8838773ed19415e85f",
     "code/gol/cpsat.py": "f95806390eb0a472f4597438b9d84c44f3ed9e13f0934ff065f2fe3e257d24c2",

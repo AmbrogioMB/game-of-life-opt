@@ -7,13 +7,13 @@ finite boards and surfaces: bounds, constructions and exact methods* (Bernardell
 of the square.
 
 Every reported optimum has a completed exact computation. All 72 small-board
-values have enumeration certificates, and each also has a certificate from a
+values at horizons 1 to 3 have enumeration certificates, and each also has a certificate from a
 second method. For the last of them (square, n=6, T=3) the second certificate
 is a MILP sweep run without a time limit; the time-limited sweep of the same
 task, closed by a fixed-population exhaustive search, is kept as a further
 check and is described below.
-The one-step optima on the square for `9 ≤ n ≤ 12` come from the dynamic
-program alone; at `n = 8` a MILP sweep gives the same value.
+The one-step optima on the square for `9 ≤ n ≤ 13` come from the dynamic
+program alone. At `n = 8` a MILP sweep gives the same value.
 
 ```
 code/     the library, the command line, the validation suite
@@ -58,12 +58,14 @@ surfaces.
 | module | method | cost | best where |
 | --- | --- | --- | --- |
 | `gol/brute.py` | exhaustive enumeration | `O(T n² 2^(n²))` | ground truth, `n ≤ 6` |
-| `gol/dp.py` | transfer-matrix DP + Dinkelbach | `O(K n^2 2^(3n))` | square and cylinder at `T = 1`, to `n = 11` |
+| `gol/dp.py` | transfer-matrix DP + Dinkelbach | `O(K n^2 2^(3n))` | `T = 1`, through `n = 13` on the square and `n = 12` on the cylinder |
 | `gol/milp.py` | integer program (Gurobi) | — | small `T`, all six surfaces |
 | `gol/cpsat.py` | constraint program (CP-SAT) | — | large `T`, all six surfaces |
 
-For the implemented DP, `K` is the number of Dinkelbach evaluations (two or
-three in the shipped runs); working memory is `O(n 2^(2n))`. It returns the
+For the implemented DP, `K` is the number of Dinkelbach evaluations. The runs
+through `n = 12` used two or three evaluations. The square at `n = 13` took
+one evaluation from an embedded optimal seed of side 12. Working memory is
+`O(n 2^(2n))`. The Dinkelbach iteration returns the
 ratio and population counts, and a seed attaining the ratio (backtracked
 through the stored transitions), so the value can be checked by simulation. A
 seed confirms the ratio as a lower bound, not its optimality. An iteration-limited
@@ -79,9 +81,8 @@ python run.py solve --method cpsat --n 6  --T 3 --topologies s
 
 ## Reproducing the experiments
 
-`tasks/*.txt` are the experiment specifications **verbatim** — every board
-size, horizon, surface, initial population and solver variant that was run.
-They are the precise record; the prose below only says which produced what.
+`tasks/*.txt` give the workstation task lists. For the later cluster runs,
+the `task` column of each `data/eos_*.csv` file records the corresponding task.
 
 ```bash
 cd code
@@ -142,8 +143,8 @@ subproblems or certified full sweeps; missing populations are not treated as sol
 | `tab:convergence` (square, to `n = 11`) | `dp_small.txt`, `dp_large.txt` |
 | `tab:convergence`, `n = 12` | `dp n=12 T=1 top=s` (`data/eos_dp_n12.csv`, with the cylinder) |
 | `tab:convergence`, `n = 13` | one evaluation of the dynamic program at the ratio 34/13 (`data/eos_dp_n13.csv`) and the `n = 12` seed embedded |
-| `tab:lower` (bounds, `n = 12…17`) | `code/overnight_structure.py` |
-| `tab:lower` (bounds, `n = 18…20`) | fixed-population MILPs with an improvement cutoff (`data/eos_lower_bounds.csv`) |
+| `tab:lower` (bounds, `n = 14…17`) | `code/overnight_structure.py` and `data/overnight_structure.log` (embed the `n = 15` seed at `n = 16`) |
+| `tab:lower` (bounds, `n = 18…20`) | fixed-population MILPs at `n = 18, 20` with an improvement cutoff (`data/eos_lower_bounds.csv`), and the `n = 18` seed embedded at `n = 19` |
 | paragraph after `tab:lower`: no optimal square seed has a row of zero loss, `n ≤ 9` | `code/lossless_rows.py`, exact transfer matrix (`data/lossless_rows.csv`, not in `all.csv`) |
 | `tab:formulation` (big-M vs unary) | `formulation.txt` |
 | `tab:cp-vs-ip`, `tab:cp-vs-ip-2` | `duel.txt` |
@@ -194,12 +195,20 @@ for `n = 3…6` on the six surfaces (64 contiguous chunks per case at `n = 6`);
 these 48 optima have no second-method certificate.
 `data/eos_dp_n12.csv` is the dynamic program at `n = 12` on the square
 (136/52 = 34/13, 58.9 hours on one thread) and the cylinder (3, 39.8 hours).
-`data/eos_dp_n13.csv` is one evaluation of the dynamic program's surrogate
-at `n = 13` on the square from the ratio 34/13 (method `dp-check`, task type
-`dp1` of the cluster wrapper): its value is 0, so no seed beats 34/13, and the
-square seed of `eos_dp_n12.csv` embedded in the 13 x 13 board attains it, so
-the optimum at `n = 13` is 34/13 (7.7 days on one thread; the row has no
-seed, since the program returns one only when it finds a better ratio).
+`data/eos_dp_n13.csv` records a single DP evaluation on the square (method
+`dp-check`, cluster task `dp1`). To reproduce it from `code/`, run
+
+```bash
+python reproduce_dp_n13.py
+```
+
+The script embeds the square seed from `data/eos_dp_n12.csv` into the
+13 × 13 board and simulates one step. Its 52 live cells produce 136, giving
+34/13. The DP then maximises `13 |X(1)| − 34 |X|` over all seeds. The
+published run took 7.7 days on one thread and returned zero, certifying
+34/13 as the optimum. The standard certificate audit checks the recorded
+DP result and simulates the embedded seed.
+
 `data/eos_formulation_seed0.csv` to `eos_formulation_seed5.csv` repeat the
 formulation experiment in full, with every population from 3 to `n^2 - 1`
 written out in the task (`ms=`) and Gurobi's `Seed` set to 0, …, 5; all 32

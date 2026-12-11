@@ -11,7 +11,8 @@ the last 2T lines as state gives
 
 against 2^(n^2) seeds for enumeration. For T = 1 the implementation takes
 O(K n^2 2^(3n)) time, including neighbour-count evaluation and K Dinkelbach
-iterations, and O(n 2^(2n)) working memory. Completed runs reach n = 11.
+iterations, and O(n 2^(2n)) working memory. Completed runs reach n = 13 on the
+square and n = 12 on the cylinder.
 
 The ratio |X(1)|/|X(0)| is not additive, so it is handled by Dinkelbach's
 method: for a trial value p/q the DP maximises the additive surrogate
